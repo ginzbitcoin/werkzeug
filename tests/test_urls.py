@@ -33,6 +33,19 @@ def test_quoting_of_local_urls():
     assert rv == "/foo%C2%8F"
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("/\t/evil.example", "/%09/evil.example"),
+        ("/\r/evil.example", "/%0D/evil.example"),
+        ("/\n/evil.example", "/%0A/evil.example"),
+        ("/ok", "/ok"),
+    ],
+)
+def test_iri_to_uri_quotes_control_characters(value, expected):
+    assert urls.iri_to_uri(value) == expected
+
+
 def test_iri_to_uri_idempotence_ascii_only():
     uri = "http://www.idempoten.ce"
     uri = urls.iri_to_uri(uri)
