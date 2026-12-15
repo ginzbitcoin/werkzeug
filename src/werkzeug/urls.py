@@ -141,6 +141,10 @@ def iri_to_uri(iri: str) -> str:
 
     .. versionadded:: 0.6
     """
+    # urlsplit strips tab, CR, and LF, which could turn a local path
+    # into a protocol-relative URL. Quote them first so that they
+    # remain part of the path.
+    iri = iri.replace("\t", "%09").replace("\r", "%0D").replace("\n", "%0A")
     parts = urlsplit(iri)
     # safe = https://url.spec.whatwg.org/#url-path-segment-string
     # as well as percent for things that are already quoted
