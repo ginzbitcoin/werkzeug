@@ -147,6 +147,9 @@ class Response:
             if not value:
                 raise ValueError("Empty status argument")
 
+        if "\r" in value or "\n" in value:
+            raise ValueError("Status must not contain newline characters")
+
             code_str, sep, _ = value.partition(" ")
 
             try:
