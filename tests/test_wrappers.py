@@ -325,6 +325,23 @@ def test_response_set_status(status, expected_status_code, expected_status):
     assert response.status == expected_status
 
 
+@pytest.mark.parametrize(
+    "status",
+    [
+        "200 OK\r\nX-Injected: value",
+        "200 OK\nX-Injected: value",
+        "200 OK\rX-Injected: value",
+    ],
+)
+def test_response_status_rejects_newlines(status):
+    with pytest.raises(
+        ValueError, match="Status must not contain newline characters"
+    ):
+        wrappers.Response(status=status)
+
+    assert wrappers.Response(status="200 OK").status == "200 OK"
+
+
 def test_response_init_status_empty_string():
     # invalid status codes
     with pytest.raises(ValueError) as info:
